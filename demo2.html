@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>College Fee Portal</title>
+  <style>
+    :root{
+      --bg:#0f172a; /* slate-900 */
+      --card:#111827; /* gray-900 */
+      --muted:#9ca3af; /* gray-400 */
+      --text:#e5e7eb; /* gray-200 */
+      --brand:#22d3ee; /* cyan-400 */
+      --accent:#a78bfa; /* violet-400 */
+      --success:#34d399; /* green-400 */
+      --danger:#f87171; /* red-400 */
+      --warn:#fbbf24; /* amber-400 */
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#0b1023,#0f172a 30%,#0b1023);color:var(--text)}
+    a{color:var(--brand)}
+    .container{max-width:1200px;margin:0 auto;padding:24px}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:44px;height:44px;border-radius:12px;background:radial-gradient(circle at 30% 30%, var(--brand), var(--accent));box-shadow:0 8px 30px rgba(34,211,238,.35)}
+    h1{font-size:clamp(20px,3vw,28px);margin:0;font-weight:800;letter-spacing:.2px}
+    .card{background:rgba(17,24,39,.6);border:1px solid rgba(255,255,255,.06);backdrop-filter:blur(6px);border-radius:16px;padding:18px}
+    .grid{display:grid;gap:16px}
+    @media (min-width: 980px){
+      .grid-cols-3{grid-template-columns: 1.1fr 1fr 1fr}
+    }
+    .section-title{font-weight:700;margin:4px 0 12px;font-size:14px;color:#cbd5e1;text-transform:uppercase;letter-spacing:1px}
+    label{font-size:13px;color:#cbd5e1;display:block;margin-bottom:6px}
+    input, select, textarea{
+      width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.08);background:#0b1222;color:var(--text);outline:0
+    }
+    input:focus, select:focus, textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(34,211,238,.15)}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .btn{appearance:none;border:0;background:linear-gradient(135deg,var(--brand),var(--accent));color:#071124;font-weight:800;padding:10px 14px;border-radius:12px;cursor:pointer;box-shadow:0 10px 30px rgba(34,211,238,.25);transition:transform .06s}
+    .btn:active{transform:translateY(1px)}
+    .btn.secondary{background:#0b1222;color:#e5e7eb;border:1px solid rgba(255,255,255,.08);box-shadow:none}
+    .btn.warn{background:var(--warn);color:#111827}
+    .btn.success{background:var(--success);color:#052012}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap}
+    table{width:100%;border-collapse:collapse;background:#0b1222;border-radius:12px;overflow:hidden}
+    th, td{padding:10px;border-bottom:1px solid rgba(255,255,255,.05);text-align:left;font-size:14px}
+    tfoot td{font-weight:800}
+    .pill{display:inline-flex;align-items:center;gap:8px;background:#0b1222;border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:6px 10px;font-size:12px;color:#cbd5e1}
+    .muted{color:var(--muted)}
+    .copy{cursor:pointer;border:1px dashed rgba(255,255,255,.15);padding:6px 8px;border-radius:8px;font-size:12px}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap}
+    .tab{padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.08);cursor:pointer}
+    .tab.active{background:linear-gradient(135deg,rgba(34,211,238,.18),rgba(167,139,250,.18));border-color:transparent}
+    .note{font-size:12px;color:#93c5fd}
+    .footer{margin-top:18px;font-size:12px;color:#9ca3af;text-align:center}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Campus 360 — College Fee Portal</h1>
+          <div class="muted">Secure fee payment for students & parents</div>
+        </div>
+      </div>
+      <div class="pill">Academic Year <strong id="yr" style="margin-left:6px">2025–26</strong></div>
+    </header>
+
+    <div class="grid grid-cols-3">
+      <!-- Student & Payment Meta -->
+      <section class="card">
+        <div class="section-title">Student Details</div>
+        <div class="row">
+          <div>
+            <label>Student Name</label>
+            <input id="studentName" placeholder="e.g., Mukil" />
+          </div>
+          <div>
+            <label>Roll / Reg. No.</label>
+            <input id="roll" placeholder="e.g., 23CSR201-001" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>Department</label>
+            <input id="dept" placeholder="e.g., AIDS" />
+          </div>
+          <div>
+            <label>Semester</label>
+            <select id="sem">
+              <option value="I">I</option><option value="II">II</option><option value="III">III</option><option value="IV">IV</option>
+              <option value="V">V</option><option value="VI">VI</option><option value="VII">VII</option><option value="VIII">VIII</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>Mobile</label>
+            <input id="mobile" type="tel" placeholder="10-digit mobile" />
+          </div>
+          <div>
+            <label>Email</label>
+            <input id="email" type="email" placeholder="name@example.com" />
+          </div>
+        </div>
+        <div>
+          <label>Notes (optional)</label>
+          <textarea id="notes" rows="3" placeholder="Any special instructions"></textarea>
+        </div>
+      </section>
+
+      <!-- Fee Builder -->
+      <section class="card">
+        <div class="section-title">Fee Breakdown</div>
+        <div class="toolbar">
+          <input id="itemName" placeholder="e.g., Tuition Fee" style="flex:2" />
+          <input id="itemAmt" type="number" min="0" step="0.01" placeholder="Amount (₹)" style="flex:1" />
+          <button class="btn" id="addItem">Add Item</button>
+          <button class="btn secondary" id="clearItems">Clear</button>
+        </div>
+        <div style="margin-top:10px;overflow:auto">
+          <table id="feeTable" aria-label="Fee table">
+            <thead>
+              <tr><th>#</th><th>Particulars</th><th>Amount (₹)</th><th></th></tr>
+            </thead>
+            <tbody></tbody>
+            <tfoot>
+              <tr><td></td><td class="muted">Sub‑Total</td><td id="subTotal">0.00</td><td></td></tr>
+              <tr>
+                <td></td><td>
+                  <div class="row">
+                    <div>
+                      <label>Discount (₹)</label>
+                      <input id="discount" type="number" min="0" step="0.01" value="0"/>
+                    </div>
+                    <div>
+                      <label>Late Fee (₹)</label>
+                      <input id="lateFee" type="number" min="0" step="0.01" value="0"/>
+                    </div>
+                  </div>
+                </td>
+                <td id="adjCell">0.00</td><td></td>
+              </tr>
+              <tr><td></td><td><strong>Total Payable</strong></td><td id="grandTotal"><strong>0.00</strong></td><td></td></tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <!-- Payment Methods -->
+      <section class="card">
+        <div class="section-title">Payment Method</div>
+        <div class="tabs" role="tablist">
+          <div class="tab active" data-tab="upi">UPI</div>
+          <div class="tab" data-tab="bank">Bank Transfer (NEFT/IMPS)</div>
+          <div class="tab" data-tab="card">Cards / NetBanking</div>
+        </div>
+
+        <!-- UPI -->
+        <div class="tab-panel" id="tab-upi" role="tabpanel" style="margin-top:12px">
+          <label>College UPI ID</label>
+          <div class="row">
+            <input id="upiId" value="collegefees@oksbi" />
+            <button class="btn secondary" id="copyUpi">Copy</button>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <div>
+              <label>Payer UPI Handle (optional)</label>
+              <input id="payerVpa" placeholder="yourupi@okaxis"/>
+            </div>
+            <div>
+              <label>Account Name (Receiver)</label>
+              <input id="upiName" value="KCE Fee Collection" />
+            </div>
+          </div>
+          <div style="margin-top:8px">
+            <button class="btn" id="payUPI">Pay via UPI App</button>
+            <span class="note">Opens your default UPI app with details filled.</span>
+          </div>
+        </div>
+
+        <!-- Bank -->
+        <div class="tab-panel" id="tab-bank" role="tabpanel" style="display:none;margin-top:12px">
+          <div class="row">
+            <div>
+              <label>Account Name</label>
+              <input id="accName" value="KCE Fee Collection" />
+            </div>
+            <div>
+              <label>Bank</label>
+              <input id="bankName" value="State Bank of India" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Account No.</label>
+              <input id="accNo" value="12345678901" />
+            </div>
+            <div>
+              <label>IFSC</label>
+              <input id="ifsc" value="SBIN0000123" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Branch</label>
+              <input id="branch" value="Peelamedu, Coimbatore" />
+            </div>
+            <div>
+              <label>Reference Note</label>
+              <input id="refNote" placeholder="e.g., 23CSR201-001 Sem V Fees" />
+            </div>
+          </div>
+          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+            <div class="copy" data-copy="accNo">Copy A/C No</div>
+            <div class="copy" data-copy="ifsc">Copy IFSC</div>
+            <div class="copy" data-copy="accName">Copy Name</div>
+          </div>
+        </div>
+
+        <!-- Cards/NetBanking (placeholder) -->
+        <div class="tab-panel" id="tab-card" role="tabpanel" style="display:none;margin-top:12px">
+          <div class="muted">Integrate your payment gateway (Razorpay/PayU/CCAvenue). This demo simulates a checkout.</div>
+          <div style="margin-top:10px">
+            <button class="btn warn" id="mockGateway">Proceed to Secure Checkout</button>
+          </div>
+        </div>
+
+        <hr style="margin:14px 0;border:0;border-top:1px solid rgba(255,255,255,.08)"/>
+        <div class="toolbar">
+          <button class="btn success" id="generateReceipt">Generate Receipt</button>
+          <button class="btn secondary" id="resetForm">Reset</button>
+        </div>
+        <div class="note" style="margin-top:8px">No QR in this build. If you need QR later, a UPI QR can be added without a gateway.</div>
+      </section>
+    </div>
+
+    <div class="footer">© <span id="yr2"></span> Campus 360 — Demo build. Replace demo values with your institute credentials.</div>
+  </div>
+
+<script>
+  // Utility helpers
+  const byId = (id) => document.getElementById(id);
+  const currency = new Intl.NumberFormat('en-IN', { style:'currency', currency:'INR', maximumFractionDigits:2 });
+
+  // Year badges
+  const now = new Date();
+  byId('yr2').textContent = now.getFullYear();
+  const acadYear = now.getMonth() >= 5 ? `${now.getFullYear()}–${String(now.getFullYear()+1).slice(-2)}` : `${now.getFullYear()-1}–${String(now.getFullYear()).slice(-2)}`;
+  byId('yr').textContent = acadYear;
+
+  // Tabs
+  const tabs = document.querySelectorAll('.tab');
+  tabs.forEach(t => t.addEventListener('click', () => {
+    tabs.forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    document.querySelectorAll('.tab-panel').forEach(p => p.style.display='none');
+    byId('tab-'+t.dataset.tab).style.display='block';
+  }));
+
+  // Fee table state
+  const state = { items: [] };
+  const tbody = document.querySelector('#feeTable tbody');
+  const subTotalEl = byId('subTotal');
+  const adjCell = byId('adjCell');
+  const grandTotalEl = byId('grandTotal');
+
+  function renderTable(){
+    tbody.innerHTML = '';
+    state.items.forEach((it, idx) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${idx+1}</td><td>${it.name}</td><td>${Number(it.amount).toFixed(2)}</td><td><button class="btn secondary" data-del="${idx}">Remove</button></td>`;
+      tbody.appendChild(tr);
+    });
+    const sub = state.items.reduce((a,b)=>a + Number(b.amount||0), 0);
+    const disc = Number(byId('discount').value||0);
+    const late = Number(byId('lateFee').value||0);
+    subTotalEl.textContent = sub.toFixed(2);
+    adjCell.textContent = (late - disc).toFixed(2);
+    const total = Math.max(0, sub - disc + late);
+    grandTotalEl.innerHTML = `<strong>${total.toFixed(2)}</strong>`;
+  }
+
+  // Add/Clear items
+  byId('addItem').addEventListener('click', () => {
+    const name = byId('itemName').value.trim();
+    const amt = Number(byId('itemAmt').value);
+    if(!name){alert('Enter item name');return}
+    if(!(amt>0)){alert('Enter a valid amount (> 0)');return}
+    state.items.push({name, amount: amt});
+    byId('itemName').value='';
+    byId('itemAmt').value='';
+    renderTable();
+  });
+  byId('clearItems').addEventListener('click', ()=>{state.items=[];renderTable();});
+  tbody.addEventListener('click', (e)=>{
+    const idx = e.target?.dataset?.del;
+    if(idx!==undefined){ state.items.splice(Number(idx),1); renderTable(); }
+  });
+  byId('discount').addEventListener('input', renderTable);
+  byId('lateFee').addEventListener('input', renderTable);
+
+  // Copy helpers (Bank)
+  document.querySelectorAll('.copy').forEach(el=>{
+    el.addEventListener('click',()=>{
+      const src = byId(el.dataset.copy);
+      src.select(); src.setSelectionRange(0,9999);
+      document.execCommand('copy');
+      el.textContent = 'Copied!';
+      setTimeout(()=>el.textContent=el.textContent.replace('Copied!','Copy '+el.dataset.copy.toUpperCase()),1000);
+    })
+  });
+
+  // Copy UPI
+  byId('copyUpi').addEventListener('click',()=>{
+    const el = byId('upiId');
+    el.select(); el.setSelectionRange(0,9999); document.execCommand('copy');
+    byId('copyUpi').textContent='Copied';
+    setTimeout(()=>byId('copyUpi').textContent='Copy',1000);
+  });
+
+  // Build UPI deep link and open
+  function buildUPILink(){
+    const pa = encodeURIComponent(byId('upiId').value.trim());
+    const pn = encodeURIComponent(byId('upiName').value.trim() || 'Fees');
+    const am = Number(grandTotalEl.textContent.replace(/[^0-9.]/g,''));
+    const tn = encodeURIComponent(`${byId('roll').value.trim()} ${byId('sem').value} Fees`);
+    const cu = 'INR';
+    if(!(am>0)){ alert('Total must be > 0'); return null; }
+    return `upi://pay?pa=${pa}&pn=${pn}&am=${am.toFixed(2)}&tn=${tn}&cu=${cu}` + (byId('payerVpa').value?`&payeeVPA=${encodeURIComponent(byId('payerVpa').value)}`:'');
+  }
+  byId('payUPI').addEventListener('click',()=>{
+    if(!validateStudent()){return}
+    const link = buildUPILink();
+    if(link){ window.location.href = link; }
+  });
+
+  // Mock gateway
+  byId('mockGateway').addEventListener('click',()=>{
+    if(!validateStudent()){return}
+    alert('This would redirect to your payment gateway with order details.');
+  });
+
+  // Receipt generation (printable)
+  byId('generateReceipt').addEventListener('click',()=>{
+    if(!validateStudent()){return}
+    const total = Number(grandTotalEl.textContent.replace(/[^0-9.]/g,''));
+    if(!(total>0)){alert('Add fee items before generating receipt.');return}
+
+    const win = window.open('', '_blank');
+    const rows = state.items.map((it,i)=>`<tr><td>${i+1}</td><td>${it.name}</td><td style="text-align:right">₹ ${Number(it.amount).toFixed(2)}</td></tr>`).join('');
+    const dt = new Date();
+    const method = document.querySelector('.tab.active').dataset.tab.toUpperCase();
+
+    win.document.write(`
+      <html><head><title>Fee Receipt</title>
+      <meta name="viewport" content="width=device-width, initial-scale=1" />
+      <style>
+        body{font-family:Arial,system-ui;margin:24px;color:#111}
+        h2{margin:0}
+        .muted{color:#555}
+        table{width:100%;border-collapse:collapse;margin-top:12px}
+        th,td{border:1px solid #ddd;padding:8px}
+        tfoot td{font-weight:700}
+        .right{text-align:right}
+        .box{border:1px solid #ddd;padding:10px;border-radius:8px}
+        .small{font-size:12px}
+        .badge{display:inline-block;padding:4px 8px;border-radius:999px;border:1px solid #ddd}
+        .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+        @media print{button{display:none}}
+      </style>
+      </head><body>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <h2>College Fee Receipt</h2>
+            <div class="muted">Campus 360 • Academic Year ${byId('yr').textContent}</div>
+          </div>
+          <div class="badge">${method} PAYMENT</div>
+        </div>
+        <div class="grid" style="margin-top:12px">
+          <div class="box">
+            <strong>Student Details</strong>
+            <div class="small">Name: ${escapeHtml(byId('studentName').value)}</div>
+            <div class="small">Roll: ${escapeHtml(byId('roll').value)}</div>
+            <div class="small">Dept/Sem: ${escapeHtml(byId('dept').value)} / ${escapeHtml(byId('sem').value)}</div>
+            <div class="small">Mobile: ${escapeHtml(byId('mobile').value)} | Email: ${escapeHtml(byId('email').value)}</div>
+          </div>
+          <div class="box">
+            <strong>Receipt Info</strong>
+            <div class="small">Date: ${dt.toLocaleString()}</div>
+            <div class="small">Reference: ${escapeHtml(byId('refNote').value || (byId('roll').value+"-"+Date.now()))}</div>
+          </div>
+        </div>
+
+        <table>
+          <thead><tr><th>#</th><th>Particulars</th><th class="right">Amount (₹)</th></tr></thead>
+          <tbody>${rows}</tbody>
+          <tfoot>
+            <tr><td></td><td>Sub‑Total</td><td class="right">₹ ${Number(subTotalEl.textContent).toFixed(2)}</td></tr>
+            <tr><td></td><td>Discount / Late Fee</td><td class="right">₹ ${(Number(byId('lateFee').value||0)-Number(byId('discount').value||0)).toFixed(2)}</td></tr>
+            <tr><td></td><td><strong>Total Paid</strong></td><td class="right"><strong>₹ ${total.toFixed(2)}</strong></td></tr>
+          </tfoot>
+        </table>
+
+        <div class="small muted" style="margin-top:12px">This is a computer generated receipt. For support, contact accounts office.</div>
+        <button onclick="window.print()" style="margin-top:12px;padding:8px 12px">Print / Save as PDF</button>
+      </body></html>
+    `);
+    win.document.close();
+  });
+
+  function escapeHtml(s){
+    return String(s||'').replace(/[&<>"']/g, (c)=>({
+      '&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;','\'':'&#39;'
+    })[c]);
+  }
+
+  function validateStudent(){
+    const name = byId('studentName').value.trim();
+    const roll = byId('roll').value.trim();
+    const mob = byId('mobile').value.trim();
+    const email = byId('email').value.trim();
+    if(!name || !roll){ alert('Enter Student Name and Roll/Reg No.'); return false; }
+    if(!/^\d{10}$/.test(mob)){ alert('Enter valid 10-digit mobile'); return false; }
+    if(email && !/^\S+@\S+\.\S+$/.test(email)){ alert('Enter valid email'); return false; }
+    if(state.items.length===0){ alert('Add at least one fee item.'); return false; }
+    return true;
+  }
+
+  // Reset form
+  byId('resetForm').addEventListener('click',()=>{
+    document.querySelectorAll('input, textarea').forEach(el=>{
+      if(['discount','lateFee','upiId','upiName','accName','bankName','accNo','ifsc','branch'].includes(el.id)) return; // keep defaults
+      el.value='';
+    });
+    state.items=[]; renderTable();
+  });
+
+  // Initial table render
+  renderTable();
+</script>
+</body>
+</html>

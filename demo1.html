@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campus360 - CGPA Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', sans-serif; }
+    body {
+        background: linear-gradient(to right, #74ebd5, #ACB6E5); /* soft blue gradient */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 20px;
+    }
+    .card {
+        background: #ffffff; /* white card for login & CGPA */
+        border-radius: 20px;
+        padding: 30px 40px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        width: 100%;
+        max-width: 420px;
+        text-align: center;
+        transition: 0.3s ease;
+    }
+    h2 {
+        margin-bottom: 20px;
+        color: #333;
+    }
+    input[type="email"], input[type="password"], input[type="number"] {
+        width: 48%;
+        padding: 12px;
+        margin: 10px 1%;
+        border-radius: 12px;
+        border: 1px solid #ccc;
+        text-align: center;
+        font-size: 16px;
+        outline: none;
+        transition: 0.3s;
+        background-color: #f0f0f0;
+    }
+    input:focus {
+        border-color: #4CAF50;
+        box-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+    }
+    button {
+        background: linear-gradient(45deg, #4CAF50, #2E8B57);
+        color: #fff;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 15px;
+        margin-top: 15px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: 0.3s;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+    #cgpaSection { display: none; }
+    .subject-input { 
+        display: flex; 
+        justify-content: space-between; 
+        margin-bottom: 10px; 
+        flex-wrap: wrap;
+    }
+    #result {
+        margin-top: 20px;
+        font-size: 22px;
+        font-weight: bold;
+    }
+    /* CGPA result color coding */
+    .high { color: #4CAF50; }    
+    .medium { color: #FFA500; }  
+    .low { color: #FF0000; }     
+</style>
+</head>
+<body>
+
+<div class="card" id="loginSection">
+    <h2>Campus360 Login</h2>
+    <input type="email" id="email" placeholder="Email" required>
+    <input type="password" id="password" placeholder="Password" required>
+    <button onclick="login()">Login</button>
+</div>
+
+<div class="card" id="cgpaSection">
+    <h2>CGPA Calculator</h2>
+    <label style="font-weight:bold;">Number of Subjects:</label>
+    <input type="number" id="numSubjects" min="1" value="5">
+    <button onclick="generateFields()">Generate Fields</button>
+
+    <div id="inputsContainer"></div>
+    <button id="calculateBtn" onclick="calculateCGPA()" style="display:none;">Calculate CGPA</button>
+    <h3 id="result"></h3>
+</div>
+
+<script>
+function login() {
+    let email = document.getElementById("email").value;
+    let password = document.getElementById("password").value;
+
+    if(email && password) {
+        document.getElementById("loginSection").style.display = 'none';
+        document.getElementById("cgpaSection").style.display = 'block';
+        generateFields();
+    } else {
+        alert("Please enter email and password");
+    }
+}
+
+function generateFields() {
+    let num = parseInt(document.getElementById("numSubjects").value);
+    let container = document.getElementById("inputsContainer");
+    container.innerHTML = '';
+
+    for (let i = 1; i <= num; i++) {
+        container.innerHTML += `
+            <div class="subject-input">
+                <input type="number" id="grade${i}" placeholder="Grade ${i}" step="0.1" min="0">
+                <input type="number" id="credit${i}" placeholder="Credit ${i}" step="0.1" min="0">
+            </div>
+        `;
+    }
+    document.getElementById("calculateBtn").style.display = 'inline-block';
+}
+
+function calculateCGPA() {
+    let num = parseInt(document.getElementById("numSubjects").value);
+    let totalPoints = 0;
+    let totalCredits = 0;
+
+    for (let i = 1; i <= num; i++) {
+        let grade = parseFloat(document.getElementById(`grade${i}`).value);
+        let credit = parseFloat(document.getElementById(`credit${i}`).value);
+
+        if (isNaN(grade) || isNaN(credit)) {
+            alert(`Please enter valid grade and credit for subject ${i}`);
+            return;
+        }
+
+        totalPoints += grade * credit;
+        totalCredits += credit;
+    }
+
+    let cgpa = totalPoints / totalCredits;
+    let resultElem = document.getElementById("result");
+
+    resultElem.innerText = `Your CGPA is: ${cgpa.toFixed(2)}`;
+    if(cgpa >= 8) {
+        resultElem.className = 'high';
+    } else if(cgpa >= 6) {
+        resultElem.className = 'medium';
+    } else {
+        resultElem.className = 'low';
+    }
+}
+</script>
+
+</body>
+</html>

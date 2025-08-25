@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>KCE Campus Navigation</title>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <style>
+    #map { height: 500px; width: 100%; }
+    body { font-family: Arial, sans-serif; padding: 10px; }
+    select, button { margin: 5px; padding: 6px; }
+  </style>
+</head>
+<body>
+  <h2>Karpagam College of Engineering - Campus Navigation</h2>
+
+  <label>Start:</label>
+  <select id="start"></select>
+  <label>Destination:</label>
+  <select id="end"></select>
+  <button onclick="findRoute()">Find Route</button>
+  <button onclick="resetMap()">Reset</button>
+
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    // Initialize Map (center somewhere inside KCE)
+    var map = L.map('map').setView([10.880, 77.022], 17); 
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19
+    }).addTo(map);
+
+    // --- Campus Locations (use rough lat/lng) ---
+    var locations = {
+      "Central Library": [10.8805, 77.0219],
+      "Auditorium": [10.8820, 77.0230],
+      "C Block": [10.8812, 77.0223],
+      "M Block / Gymnasium": [10.8795, 77.0220],
+      "Physics Lab": [10.8809, 77.0217],
+      "Chemistry Lab": [10.8807, 77.0215],
+      "Food Court": [10.8830, 77.0225],
+      "Boys Hostel": [10.8840, 77.0228],
+      "Girls Hostel": [10.8842, 77.0235],
+      "Mess": [10.8835, 77.0240],
+    };
+
+    // --- Graph (distances between locations) ---
+    var graph = {
+      "Central Library": {"Physics Lab": 50, "C Block": 100},
+      "Physics Lab": {"Central Library": 50, "Chemistry Lab": 30},
+      "Chemistry Lab": {"Physics Lab": 30, "M Block / Gymnasium": 60},
+      "M Block / Gymnasium": {"Chemistry Lab": 60},
+      "C Block": {"Central Library": 100, "Auditorium": 120},
+      "Auditorium": {"C Block": 120, "Food Court": 90},
+      "Food Court": {"Auditorium": 90, "Mess": 100},
+      "Mess": {"Food Court": 100, "Girls Hostel": 70},
+      "Girls Hostel": {"Mess": 70, "Boys Hostel": 80},
+      "Boys Hostel": {"Girls Hostel": 80}
+    };
+
+    // Add markers to map + dropdown
+    var startSel = document.getElementById("start");
+    var endSel = document.getElementById("end");
+
+    for (let name in locations) {
+      L.marker(locations[name]).addTo(map).bindPopup(name);
+      let opt1 = new Option(name, name);
+      let opt2 = new Option(name, name);
+      startSel.add(opt1);
+      endSel.add(opt2);
+    }
+
+    var routeLine;
+
+    // --- Dijkstra Algorithm ---
+    function dijkstra(start, end) {
+      let distances = {};
+      let prev = {};
+      let pq = [];
+
+      for (let node in graph) {
+        distances[node] = Infinity;
+        prev[node] = null;
+      }
+      distances[start] = 0;
+      pq.push([0, start]);
+
+      while (pq.length > 0) {
+        pq.sort((a, b) => a[0] - b[0]);
+        let [dist, node] = pq.shift();
+
+        if (node === end) break;
+
+        for (let neighbor in graph[node]) {
+          let newDist = dist + graph[node][neighbor];
+          if (newDist < distances[neighbor]) {
+            distances[neighbor] = newDist;
+            prev[neighbor] = node;
+            pq.push([newDist, neighbor]);
+          }
+        }
+      }
+
+      // Build path
+      let path = [];
+      let u = end;
+      while (u) {
+        path.unshift(u);
+        u = prev[u];
+      }
+      return path;
+    }
+
+    // --- Find Route ---
+    function findRoute() {
+      let start = startSel.value;
+      let end = endSel.value;
+      if (start === end) {
+        alert("Start and Destination cannot be same!");
+        return;
+      }
+      let path = dijkstra(start, end);
+
+      // Draw path
+      if (routeLine) map.removeLayer(routeLine);
+      let latlngs = path.map(p => locations[p]);
+      routeLine = L.polyline(latlngs, {color: 'red', weight: 5}).addTo(map);
+      map.fitBounds(routeLine.getBounds());
+
+      alert("Shortest Path: " + path.join(" → "));
+    }
+
+    // --- Reset ---
+    function resetMap() {
+      if (routeLine) map.removeLayer(routeLine);
+      map.setView([10.880, 77.022], 17);
+    }
+  </script>
+</body>
+</html>
